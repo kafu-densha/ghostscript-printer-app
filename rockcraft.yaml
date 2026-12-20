@@ -566,7 +566,6 @@ parts:
       - bin/pyppd*
       - bin/python*
       - lib/python3*/site-packages/*
-      - pyvenv.cfg
     #stage:
     #  - bin/pyppd*
     #  - usr/bin/pyppd*
