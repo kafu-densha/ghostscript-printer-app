@@ -635,20 +635,15 @@ parts:
       - python3.10
       - pyppd
     stage-packages:
-      - python3
       - xz-utils
-      - python3.10
     organize:
       foomatic-ppds: usr/share/ppd/foomatic-ppds
       manufacturer-ppds: usr/share/ppd/manufacturer-ppds
     stage:
-      - usr/bin
+      - usr/bin/xz
       - usr/share/ppd
     prime:
       - usr/bin/xz
-      - -usr/bin/pdb3
-      - -usr/bin/pydoc3
-      - -usr/bin/pygettext3
       - usr/share/ppd
     after: [pyppd]
 
