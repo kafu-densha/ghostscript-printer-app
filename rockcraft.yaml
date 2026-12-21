@@ -559,8 +559,18 @@ parts:
     plugin: python
     build-packages:
       - python3.10
+      - python3.10-venv
     stage-packages:
       - python3.10
+    stage:
+      - bin/pyppd*
+      - bin/python*
+      - lib/python3*/site-packages/*
+    #stage:
+    #  - bin/pyppd*
+    #  - usr/bin/pyppd*
+    #  - lib/python3*/site-packages/*
+    #  - usr/lib/python3*/dist-packages/*
     override-prime: ""
 
   foomatic-db:
@@ -625,20 +635,15 @@ parts:
       - python3.10
       - pyppd
     stage-packages:
-      - python3
       - xz-utils
-      - python3.10
     organize:
       foomatic-ppds: usr/share/ppd/foomatic-ppds
       manufacturer-ppds: usr/share/ppd/manufacturer-ppds
     stage:
-      - usr/bin
+      - usr/bin/xz
       - usr/share/ppd
     prime:
       - usr/bin/xz
-      - -usr/bin/pdb3
-      - -usr/bin/pydoc3
-      - -usr/bin/pygettext3
       - usr/share/ppd
     after: [pyppd]
 
@@ -781,8 +786,6 @@ parts:
       - python3-dev
     stage-packages:
       - libsnmp40
-      - python3-dev
-      - libavahi-client-dev
     organize:
       ghostscript-printer-app/current/etc/hp/hplip.conf: etc/hp/hplip.conf
     prime:
@@ -903,6 +906,8 @@ parts:
       # Set config file path (we copy the config file to an editable place
       # on server startup)
       perl -p -i -e 's:(\s+)SYSCONFDIR "(/pnm2ppa\.):\1"/var/ghostscript-printer-app/common/pnm2ppa\2:' pnm2ppa.h
+      # Fix missing <stdbool.h> include for BOOLEAN macro
+      sed -i '1i #include <stdbool.h>' global.h
       # Update config.guess/config.sub, pnm2ppa seems to be of pre-arm64 era
       cp /usr/share/misc/config.* .
       craftctl default
@@ -1513,7 +1518,6 @@ parts:
       set -eux
       craftctl default
       sed -i 's/use-ipv6=yes/use-ipv6=no/' ${CRAFT_PRIME}/etc/avahi/avahi-daemon.conf
-      sed -i 's|<user>messagebus</user>|<user>_daemon_</user>|; /<policy user="root">/,/<\/policy>/d' $CRAFT_PRIME/usr/share/dbus-1/system.conf
       sed -i 's/<policy group="netdev">/<policy group="_daemon_">/g; s/<policy user="root">/<policy user="_daemon_">/g' $CRAFT_PRIME/usr/share/dbus-1/system.d/avahi-dbus.conf
     stage-packages:
       - libdaemon0
@@ -1545,13 +1549,15 @@ parts:
 
   utils:
     plugin: nil
-    overlay-packages:
+    stage-packages:
       - python3
       - dbus
       - libnss-mdns
     override-prime: |
       set -eux
       craftctl default
+
+      sed -i 's|<user>messagebus</user>|<user>_daemon_</user>|; /<policy user="root">/,/<\/policy>/d' $CRAFT_PRIME/usr/share/dbus-1/system.conf
 
       # Set up Avahi Daemon runtime directory
       mkdir -p "$CRAFT_PRIME/var/run/avahi-daemon"
