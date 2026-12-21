@@ -1551,9 +1551,10 @@ parts:
   utils:
     plugin: nil
     overlay-packages:
-      - python3
       - dbus
       - libnss-mdns
+    stage-packages:
+      - python3
     override-prime: |
       set -eux
       craftctl default
