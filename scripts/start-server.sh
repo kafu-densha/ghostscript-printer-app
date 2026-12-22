@@ -21,4 +21,4 @@ while true; do
 done
 
 # Start the ghostscript-printer-app server
-ghostscript-printer-app -o log-file="/ghostscript-printer-app.log" ${PORT:+-o server-port="$PORT"} server
+ghostscript-printer-app -o log-file=- ${PORT:+-o server-port="$PORT"} server
